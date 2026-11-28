@@ -97,13 +97,29 @@ export function tasaMinutoMOD(config: ConfiguracionCostos): number {
 }
 
 
+/**
+ * Horas al mes de la jornada legal de referencia: 40 horas semanales para mujeres
+ * (Ley General del Trabajo) × 52 semanas / 12 meses ≈ 173 horas.
+ */
+export const HORAS_MES_JORNADA_LEGAL = 173;
+
+/** Minutos en que la receta usa la cocina (luz, agua, gas): trabajo activo + horno. */
 export function minutosReceta(receta: Receta): number {
   return receta.minutosElaboracion + receta.minutosHorneado;
 }
 
+/**
+ * Minutos que se pagan como mano de obra: solo el trabajo activo (preparar, armar, decorar).
+ * Mientras la torta está en el horno la repostera puede hacer otra cosa, así que ese
+ * tiempo consume el horno (costos indirectos) pero no su mano de obra.
+ */
+export function minutosTrabajo(receta: Receta): number {
+  return receta.minutosElaboracion;
+}
+
 export function calcularMOD(receta: Receta, config: ConfiguracionCostos): number {
   validarReceta(receta);
-  return tasaMinutoMOD(config) * minutosReceta(receta);
+  return tasaMinutoMOD(config) * minutosTrabajo(receta);
 }
 
 export function tasaMinutoCIF(config: ConfiguracionCostos): number {

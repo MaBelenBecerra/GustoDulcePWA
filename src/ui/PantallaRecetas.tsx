@@ -85,7 +85,8 @@ export function PantallaRecetas({ recetas, insumos, lotes, config, hoy, onActual
         <TituloSeccion>Tiempos y rendimiento</TituloSeccion>
         <div className="flex flex-col gap-6">
           <SelectorNumerico
-            etiqueta="Minutos de elaboración y decorado"
+            etiqueta="Minutos de trabajo activo (preparar, armar y decorar)"
+            ayuda="Se pagan como tu mano de obra"
             valor={receta.minutosElaboracion}
             onCambio={(v) => cambiar((r) => ({ ...r, minutosElaboracion: v }))}
             min={0}
@@ -95,7 +96,8 @@ export function PantallaRecetas({ recetas, insumos, lotes, config, hoy, onActual
             unidad="minutos"
           />
           <SelectorNumerico
-            etiqueta="Minutos de horneado"
+            etiqueta="Minutos en el horno"
+            ayuda="Solo suman luz y gas: mientras hornea puedes hacer otra cosa"
             valor={receta.minutosHorneado}
             onCambio={(v) => cambiar((r) => ({ ...r, minutosHorneado: v }))}
             min={0}
@@ -350,8 +352,8 @@ function FormularioReceta({
           maxLength={60}
         />
         <SelectorNumerico etiqueta="Porciones que rinde" valor={porciones} onCambio={setPorciones} min={1} max={200} paso={1} unidad="porciones" />
-        <SelectorNumerico etiqueta="Minutos de elaboración y decorado" valor={elaboracion} onCambio={setElaboracion} min={0} max={600} paso={5} formato={(v) => `${v} min`} unidad="minutos" />
-        <SelectorNumerico etiqueta="Minutos de horneado" valor={horneado} onCambio={setHorneado} min={0} max={600} paso={5} formato={(v) => `${v} min`} unidad="minutos" />
+        <SelectorNumerico etiqueta="Minutos de trabajo activo (preparar, armar y decorar)" ayuda="Se pagan como tu mano de obra" valor={elaboracion} onCambio={setElaboracion} min={0} max={600} paso={5} formato={(v) => `${v} min`} unidad="minutos" />
+        <SelectorNumerico etiqueta="Minutos en el horno" ayuda="Solo suman luz y gas: mientras hornea puedes hacer otra cosa" valor={horneado} onCambio={setHorneado} min={0} max={600} paso={5} formato={(v) => `${v} min`} unidad="minutos" />
 
         <div className="flex flex-col gap-4 border-t-2 border-rosa-300 pt-5">
           <p className="text-lg font-bold text-cafe-900">Ingredientes ({lineas.length})</p>

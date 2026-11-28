@@ -1,18 +1,8 @@
-
-
-
-
-
-
-
-
-
-
-
 import {
   agregarLote,
   darDeBajaVencidos,
   ErrorDominio,
+  HORAS_MES_JORNADA_LEGAL,
   SUELDO_MINIMO_BS,
   validarInsumo,
   validarNombre,
@@ -50,7 +40,7 @@ export const CONFIGURACION_ID = 'principal';
 
 export const CONFIGURACION_INICIAL: ConfiguracionCostos = {
   sueldoMensual: SUELDO_MINIMO_BS,
-  horasTrabajoMes: 120,
+  horasTrabajoMes: HORAS_MES_JORNADA_LEGAL,
   servicios: { luz: 0, agua: 0, gas: 0 },
 };
 

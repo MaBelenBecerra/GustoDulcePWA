@@ -23,11 +23,12 @@ describe('cotizar (sin margen de ganancia)', () => {
   it('cobra materia prima + costos indirectos + mano de obra, redondeado a Bs 0,50', () => {
     const q = cotizar(receta, insumos, config, 10);
     expect(q.materiaPrima).toBe(9);
-    expect(q.manoDeObra).toBe(30);
+    // MO solo por los 40 min activos: 3300 / (60 × 110) × 40 = 20; CIF por los 60 min de cocina = 1,80
+    expect(q.manoDeObra).toBe(20);
     expect(q.costosIndirectos).toBe(1.8);
-    expect(q.precioUnitarioComercial).toBe(4.5);
-    expect(q.precioTotal).toBe(45);
-    expect(q.ganancia).toBe(34.2);
+    expect(q.precioUnitarioComercial).toBe(3.5);
+    expect(q.precioTotal).toBe(35);
+    expect(q.ganancia).toBe(24.2);
     expect(q.redondeo).toBe(4.2);
   });
 
@@ -35,7 +36,7 @@ describe('cotizar (sin margen de ganancia)', () => {
     const exacta: ConfiguracionCostos = { ...config, servicios: { luz: 0, agua: 0, gas: 0 } };
     const r: Receta = { ...receta, ingredientes: [{ insumoId: 'harina', cantidad: 1000 }] };
     const q = cotizar(r, insumos, exacta, 10);
-    expect(q.precioTotal).toBe(40);
+    expect(q.precioTotal).toBe(30);
     expect(q.ganancia).toBe(q.manoDeObra);
     expect(q.redondeo).toBe(0);
   });
@@ -44,7 +45,15 @@ describe('cotizar (sin margen de ganancia)', () => {
     const q = cotizar(receta, insumos, config, 25);
     const costo = calcularCostoReceta(receta, insumos, config);
     expect(q.materiaPrima).toBeCloseTo(costo.mpd * 2.5, 2);
-    expect(q.precioTotal).toBe(4.5 * 25);
+    expect(q.precioTotal).toBe(3.5 * 25);
+  });
+
+  it('el tiempo de horno suma luz y gas, pero no mano de obra', () => {
+    const masHorno: Receta = { ...receta, minutosHorneado: receta.minutosHorneado + 60 };
+    const antes = calcularCostoReceta(receta, insumos, config);
+    const despues = calcularCostoReceta(masHorno, insumos, config);
+    expect(despues.mod).toBe(antes.mod);
+    expect(despues.cif).toBeGreaterThan(antes.cif);
   });
 
   it('rechaza porciones no enteras o menores a 1', () => {

@@ -1,23 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { proyectarInventario, validarMovimiento } from '../domain';
 import type { Documento, Movimiento, Sobregiro } from '../domain';
 import type { RepositorioLocal } from '../infra/repositorio';

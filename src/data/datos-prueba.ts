@@ -1,4 +1,4 @@
-import { redondear, SUELDO_MINIMO_BS, sumarDias } from '../domain';
+import { HORAS_MES_JORNADA_LEGAL, redondear, SUELDO_MINIMO_BS, sumarDias } from '../domain';
 import type { ConfiguracionCostos, CotizacionGuardada, FechaISO, Insumo, Lote, MetricasCuenta, Receta, UnidadBase } from '../domain';
 import type { Semilla } from '../aplicacion/servicio';
 
@@ -113,7 +113,7 @@ export const RECETAS_PRUEBA: readonly Receta[] = FILAS_RECETAS.map(([id, nombre,
 
 export const CONFIGURACION_PRUEBA: ConfiguracionCostos = {
   sueldoMensual: SUELDO_MINIMO_BS,
-  horasTrabajoMes: 120,
+  horasTrabajoMes: HORAS_MES_JORNADA_LEGAL,
   servicios: { luz: 180, agua: 60, gas: 45 },
 };
 

@@ -1,12 +1,3 @@
-
-
-
-
-
-
-
-
-
 export type Id = string;
 
 
@@ -32,10 +23,6 @@ export interface Insumo {
 
   readonly merma: number;
 }
-
-
-
-
 
 export interface Lote {
   readonly id: Id;

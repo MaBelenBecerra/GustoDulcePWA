@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Flame } from 'lucide-react';
-import { formatearBs, HORAS_MES_MAXIMO, redondear, tasaMinutoCIF, tasaMinutoMOD } from '../domain';
+import { formatearBs, HORAS_MES_JORNADA_LEGAL, HORAS_MES_MAXIMO, redondear, tasaMinutoCIF, tasaMinutoMOD } from '../domain';
 import type { ConfiguracionCostos } from '../domain';
 import { BotonPrincipal, formatoNumero, SelectorNumerico, Tarjeta, TituloSeccion } from './comunes';
 
@@ -43,7 +43,7 @@ export function PantallaCostos({
           paso={1}
           formato={(v) => `${v} h`}
           unidad="horas"
-          ayuda={`Aproximadamente ${formatoNumero.format(horasSemana)} horas por semana`}
+          ayuda={`Aproximadamente ${formatoNumero.format(horasSemana)} horas por semana. Jornada legal de referencia: 40 h por semana ≈ ${HORAS_MES_JORNADA_LEGAL} h al mes.`}
         />
         <div className="mt-5 flex items-center gap-3 rounded-2xl bg-rosa-100 p-4">
           <Clock size={30} className="shrink-0 text-cafe-700" aria-hidden />

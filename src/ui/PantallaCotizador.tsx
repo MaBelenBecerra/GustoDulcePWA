@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Copy, MessageCircle } from 'lucide-react';
-import { cotizar, dividirDestacadas, enlaceWhatsApp, formatearBs, mensajeCotizacion, normalizarCelular } from '../domain';
-import type { ConfiguracionCostos, CotizacionGuardada, FechaISO, Id, Insumo, Receta } from '../domain';
-import { BotonPrincipal, CampoTexto, FilaMonto, SelectorNumerico, SelectorReceta, Tarjeta, TituloSeccion } from './comunes';
+import { AlertTriangle, BookOpen, Copy, MessageCircle } from 'lucide-react';
+import { capacidadProduccion, cotizar, dividirDestacadas, enlaceWhatsApp, formatearBs, mensajeCotizacion, normalizarCelular } from '../domain';
+import type { ConfiguracionCostos, CotizacionGuardada, FechaISO, Id, Insumo, Lote, Receta } from '../domain';
+import { BotonPrincipal, BuscadorFlotante, CampoTexto, FilaMonto, SelectorNumerico, SelectorReceta, Tarjeta, TituloSeccion } from './comunes';
 
 const DIAS_VALIDEZ = 7;
 
 export function PantallaCotizador({
   recetas,
   insumos,
+  lotes,
   config,
   negocio,
   hoy,
@@ -17,6 +18,7 @@ export function PantallaCotizador({
 }: {
   recetas: readonly Receta[];
   insumos: readonly Insumo[];
+  lotes: readonly Lote[];
   config: ConfiguracionCostos;
   negocio: string;
   hoy: FechaISO;
@@ -30,6 +32,7 @@ export function PantallaCotizador({
   const [celular, setCelular] = useState('');
   const [errorCelular, setErrorCelular] = useState<string | undefined>();
   const [copiado, setCopiado] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
   const mapaInsumos = useMemo(() => new Map(insumos.map((i) => [i.id, i])), [insumos]);
   const { destacadas, otras } = dividirDestacadas(recetas);
 
@@ -46,6 +49,9 @@ export function PantallaCotizador({
   }
 
   const q = cotizar(receta, mapaInsumos, config, porciones);
+  const capacidad = capacidadProduccion(receta, mapaInsumos, lotes, hoy);
+  const limitante = capacidad.limitante ? mapaInsumos.get(capacidad.limitante) : undefined;
+  const faltaStock = Number.isFinite(capacidad.porcionesMax) && porciones > capacidad.porcionesMax;
   const texto = mensajeCotizacion({
     negocio,
     cliente,
@@ -87,7 +93,9 @@ export function PantallaCotizador({
           destacadas={destacadas}
           otras={otras}
           valor={receta.id}
+          filtro={busqueda}
           onCambio={(id) => {
+            setBusqueda('');
             setRecetaId(id);
             const elegida = recetas.find((r) => r.id === id);
             if (elegida) setPorciones(elegida.porciones);
@@ -96,7 +104,26 @@ export function PantallaCotizador({
       </Tarjeta>
 
       <Tarjeta>
-        <SelectorNumerico etiqueta="Porciones" valor={porciones} onCambio={setPorciones} min={1} max={500} paso={1} unidad="porciones" />
+        <SelectorNumerico
+          etiqueta="Porciones"
+          valor={porciones}
+          onCambio={setPorciones}
+          min={1}
+          max={500}
+          paso={1}
+          unidad="porciones"
+          ayuda={
+            Number.isFinite(capacidad.porcionesMax) && !faltaStock
+              ? `Con tu stock de hoy alcanza para ${capacidad.porcionesMax} porciones`
+              : undefined
+          }
+        />
+        {faltaStock && limitante && (
+          <p role="status" className="mt-3 flex items-start gap-2 rounded-2xl border-2 border-amarillo-texto bg-amarillo-fondo p-3 text-base font-semibold text-amarillo-texto">
+            <AlertTriangle className="mt-0.5 shrink-0" size={22} aria-hidden />
+            Con tu stock de hoy solo alcanza para {capacidad.porcionesMax} porciones (se acaba {limitante.nombre.toLowerCase()}). Si aceptas el pedido, compra antes de producir.
+          </p>
+        )}
       </Tarjeta>
 
       <Tarjeta className="border-cafe-700 bg-rosa-200">
@@ -146,6 +173,8 @@ export function PantallaCotizador({
           </BotonPrincipal>
         </div>
       </Tarjeta>
+
+      {recetas.length > 1 && <BuscadorFlotante valor={busqueda} onCambio={setBusqueda} etiqueta={`Buscar entre ${recetas.length} recetas`} />}
     </div>
   );
 }

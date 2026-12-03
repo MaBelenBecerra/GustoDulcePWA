@@ -1,3 +1,6 @@
+import type { CategoriaInsumo } from './categorias';
+import type { CodigoMedida } from './medidas';
+
 export type Id = string;
 
 
@@ -9,9 +12,12 @@ export type UnidadBase = 'g' | 'ml' | 'u';
 
 export interface Presentacion {
 
+  
   readonly cantidad: number;
 
   readonly precio: number;
+  
+  readonly medida?: CodigoMedida;
 }
 
 
@@ -22,6 +28,7 @@ export interface Insumo {
   readonly presentacion: Presentacion;
 
   readonly merma: number;
+  readonly categoria?: CategoriaInsumo;
 }
 
 export interface Lote {
@@ -40,7 +47,10 @@ export interface Lote {
 
 export interface IngredienteReceta {
   readonly insumoId: Id;
+  
   readonly cantidad: number;
+  
+  readonly medida?: CodigoMedida;
 }
 
 

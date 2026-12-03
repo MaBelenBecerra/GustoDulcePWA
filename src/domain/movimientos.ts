@@ -1,6 +1,6 @@
 import { sumaPrecisa, TOLERANCIA } from './numeros';
 import { exito, fallo } from './tipos';
-import type { Id, Lote, Resultado } from './tipos';
+import type { FechaISO, Id, Lote, Resultado } from './tipos';
 
 interface Comun {
   
@@ -23,7 +23,17 @@ export type Movimiento =
       readonly produccionId: Id;
       readonly recetaId: Id;
     })
-  | (Comun & { readonly tipo: 'BAJA_VENCIMIENTO'; readonly loteId: Id; readonly cantidad: number; readonly valor: number });
+  | (Comun & { readonly tipo: 'BAJA_VENCIMIENTO'; readonly loteId: Id; readonly cantidad: number; readonly valor: number })
+  
+  | (Comun & {
+      readonly tipo: 'CORRECCION_COMPRA';
+      readonly loteId: Id;
+      readonly cantidadInicial: number;
+      readonly costoUnitario: number;
+      readonly fechaVencimiento: FechaISO;
+    })
+  
+  | (Comun & { readonly tipo: 'ANULACION_COMPRA'; readonly loteId: Id });
 
 export type TipoMovimiento = Movimiento['tipo'];
 
@@ -45,6 +55,17 @@ const comun = (ctx: Contexto) => ({
 
 export function movimientoCompra(ctx: Contexto, lote: Lote): Movimiento {
   return { ...comun(ctx), tipo: 'COMPRA', lote };
+}
+
+export function movimientoCorreccion(
+  ctx: Contexto,
+  datos: { loteId: Id; cantidadInicial: number; costoUnitario: number; fechaVencimiento: FechaISO },
+): Movimiento {
+  return { ...comun(ctx), tipo: 'CORRECCION_COMPRA', ...datos };
+}
+
+export function movimientoAnulacion(ctx: Contexto, loteId: Id): Movimiento {
+  return { ...comun(ctx), tipo: 'ANULACION_COMPRA', loteId };
 }
 
 export function movimientosProduccion(
@@ -127,14 +148,34 @@ export interface Proyeccion {
 }
 
 export function proyectarInventario(movimientos: readonly Movimiento[]): Proyeccion {
+  const ordenados = ordenarMovimientos(movimientos);
   const base = new Map<Id, Lote>();
-  for (const m of movimientos) if (m.tipo === 'COMPRA') base.set(m.lote.id, m.lote);
+  for (const m of ordenados) if (m.tipo === 'COMPRA') base.set(m.lote.id, m.lote);
+
+  
+  const anulados = new Set<Id>();
+  for (const m of ordenados) {
+    if (m.tipo === 'CORRECCION_COMPRA') {
+      const lote = base.get(m.loteId);
+      if (lote) {
+        base.set(lote.id, {
+          ...lote,
+          cantidadInicial: m.cantidadInicial,
+          costoUnitario: m.costoUnitario,
+          fechaVencimiento: m.fechaVencimiento,
+        });
+      }
+    } else if (m.tipo === 'ANULACION_COMPRA') {
+      anulados.add(m.loteId);
+    }
+  }
+  for (const id of anulados) base.delete(id);
 
   const deltas = new Map<Id, number[]>();
   const huerfanos: Id[] = [];
   const mermas: number[] = [];
-  for (const m of movimientos) {
-    if (m.tipo === 'COMPRA') continue;
+  for (const m of ordenados) {
+    if (m.tipo !== 'CONSUMO' && m.tipo !== 'BAJA_VENCIMIENTO') continue;
     if (!base.has(m.loteId)) {
       huerfanos.push(m.id);
       continue;
@@ -159,6 +200,20 @@ export function proyectarInventario(movimientos: readonly Movimiento[]): Proyecc
 }
 
 
+export function cantidadUsada(movimientos: readonly Movimiento[], loteId: Id): number {
+  return sumaPrecisa(
+    movimientos.flatMap((m) => ((m.tipo === 'CONSUMO' || m.tipo === 'BAJA_VENCIMIENTO') && m.loteId === loteId ? [m.cantidad] : [])),
+  );
+}
+
+
+export function comprasVigentes(movimientos: readonly Movimiento[], insumoId: Id): Lote[] {
+  const lotes = new Map(proyectarInventario(movimientos).lotes.map((l) => [l.id, l]));
+  return ordenarMovimientos(movimientos).flatMap((m) =>
+    m.tipo === 'COMPRA' && m.lote.insumoId === insumoId && lotes.has(m.lote.id) ? [lotes.get(m.lote.id)!] : [],
+  );
+}
+
 export function validarMovimiento(m: Movimiento): Resultado<Movimiento, string> {
   if (!m.id || !m.dispositivoId) return fallo('Movimiento sin identificadores.');
   if (!Number.isInteger(m.lamport) || m.lamport < 0) return fallo('Reloj lógico inválido.');
@@ -170,6 +225,13 @@ export function validarMovimiento(m: Movimiento): Resultado<Movimiento, string> 
     case 'BAJA_VENCIMIENTO':
       if (!(m.cantidad > 0) || !Number.isFinite(m.cantidad)) return fallo('Cantidad inválida.');
       return exito(m);
+    case 'CORRECCION_COMPRA':
+      if (!m.loteId || !(m.cantidadInicial > 0) || !Number.isFinite(m.cantidadInicial) || !(m.costoUnitario >= 0)) {
+        return fallo('Corrección inválida.');
+      }
+      return exito(m);
+    case 'ANULACION_COMPRA':
+      return m.loteId ? exito(m) : fallo('Anulación sin compra.');
     default:
       return fallo('Tipo de movimiento desconocido.');
   }

@@ -15,12 +15,6 @@ export const contarPasos = (p: EstadoPasos) => Object.values(p).filter(Boolean).
 
 const PASOS: readonly { id: Paso; titulo: string; detalle: string; icono: ReactNode }[] = [
   {
-    id: 'costos',
-    titulo: 'Tus costos y horas',
-    detalle: 'Horas que trabajas al mes y lo que pagas de luz, agua y gas.',
-    icono: <Wallet size={28} aria-hidden />,
-  },
-  {
     id: 'inventario',
     titulo: 'Tu inventario',
     detalle: 'Registra los insumos que tienes en la despensa y cuánto pagaste.',
@@ -31,6 +25,12 @@ const PASOS: readonly { id: Paso; titulo: string; detalle: string; icono: ReactN
     titulo: 'Tu primera receta',
     detalle: 'Ingredientes, tiempos y porciones. La app calcula el costo sola.',
     icono: <BookOpen size={28} aria-hidden />,
+  },
+  {
+    id: 'costos',
+    titulo: 'Tus costos y horas',
+    detalle: 'Horas que trabajas al mes y lo que pagas de luz, agua y gas.',
+    icono: <Wallet size={28} aria-hidden />,
   },
   {
     id: 'cotizador',

@@ -24,6 +24,35 @@ export function useSesion(): ValorSesion {
   return useContext(ContextoSesion);
 }
 
+
+const CLAVE_SESION = 'gustodulce:ultima-sesion';
+
+function leerSesionGuardada(): UsuariaSesion | null {
+  try {
+    const crudo = localStorage.getItem(CLAVE_SESION);
+    if (!crudo) return null;
+    const u = JSON.parse(crudo) as Partial<UsuariaSesion>;
+    return typeof u.uid === 'string' ? { uid: u.uid, correo: u.correo ?? null, nombre: u.nombre ?? null } : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarSesion(u: UsuariaSesion | null): void {
+  try {
+    if (u) localStorage.setItem(CLAVE_SESION, JSON.stringify(u));
+    else localStorage.removeItem(CLAVE_SESION);
+  } catch {
+    
+  }
+}
+
+function estadoInicial(): Estado {
+  if (!respaldoConfigurado) return { tipo: 'solo-local' };
+  const guardada = leerSesionGuardada();
+  return guardada ? { tipo: 'activa', usuaria: guardada } : { tipo: 'cargando' };
+}
+
 function Abriendo() {
   return (
     <div role="status" className="flex min-h-dvh items-center justify-center bg-crema-50 text-xl font-bold text-cafe-700">
@@ -34,7 +63,7 @@ function Abriendo() {
 
 export function PuertaSesion({ children }: { children: ReactNode }) {
   const [repo, setRepo] = useState<RepositorioSesion | null>(null);
-  const [estado, setEstado] = useState<Estado>(() => (respaldoConfigurado ? { tipo: 'cargando' } : { tipo: 'solo-local' }));
+  const [estado, setEstado] = useState<Estado>(estadoInicial);
   const [intento, setIntento] = useState(0);
 
   useEffect(() => {
@@ -54,14 +83,21 @@ export function PuertaSesion({ children }: { children: ReactNode }) {
           ),
         );
       })
-      .catch(() => vigente && setEstado({ tipo: 'error-carga' }));
+      
+      .catch(() => vigente && setEstado((previo) => (previo.tipo === 'activa' ? previo : { tipo: 'error-carga' })));
     return () => {
       vigente = false;
       desuscribir?.();
     };
   }, [intento]);
 
+  useEffect(() => {
+    if (estado.tipo === 'activa') guardarSesion(estado.usuaria);
+    else if (estado.tipo === 'anonima') guardarSesion(null);
+  }, [estado]);
+
   const cerrarSesion = useCallback(async () => {
+    guardarSesion(null);
     await repo?.cerrarSesion();
   }, [repo]);
 

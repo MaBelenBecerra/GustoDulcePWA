@@ -1,5 +1,16 @@
 import { HORAS_MES_JORNADA_LEGAL, redondear, SUELDO_MINIMO_BS, sumarDias } from '../domain';
-import type { ConfiguracionCostos, CotizacionGuardada, FechaISO, Insumo, Lote, MetricasCuenta, Receta, UnidadBase } from '../domain';
+import type {
+  CategoriaInsumo,
+  CodigoMedida,
+  ConfiguracionCostos,
+  CotizacionGuardada,
+  FechaISO,
+  Insumo,
+  Lote,
+  MetricasCuenta,
+  Receta,
+  UnidadBase,
+} from '../domain';
 import type { Semilla } from '../aplicacion/servicio';
 
 function aleatorio(semilla: number): () => number {
@@ -58,13 +69,40 @@ const FILAS_INSUMOS: readonly FilaInsumo[] = [
   ['galletas-maria', 'Galletas María', 'g', 400, 9, 0.02, 180],
 ];
 
+const CATEGORIA_PRUEBA: Readonly<Record<string, CategoriaInsumo>> = {
+  harina: 'harinas', maicena: 'harinas', avena: 'harinas', 'galletas-maria': 'harinas',
+  azucar: 'azucares', 'azucar-impalpable': 'azucares', 'azucar-morena': 'azucares', 'dulce-leche': 'azucares', 'leche-condensada': 'azucares',
+  leche: 'lacteos', 'leche-evaporada': 'lacteos', 'crema-leche': 'lacteos', 'queso-crema': 'lacteos', mantequilla: 'lacteos',
+  huevo: 'huevos',
+  margarina: 'grasas', aceite: 'grasas',
+  cacao: 'chocolates', 'chocolate-cobertura': 'chocolates', 'chips-chocolate': 'chocolates',
+  frutilla: 'frutas', 'durazno-almibar': 'frutas', limon: 'frutas', naranja: 'frutas', platano: 'frutas', zanahoria: 'frutas', manzana: 'frutas', pasas: 'frutas',
+  coco: 'frutos-secos', nueces: 'frutos-secos', almendras: 'frutos-secos', mani: 'frutos-secos',
+  polvo: 'leudantes', bicarbonato: 'leudantes', gelatina: 'leudantes',
+  sal: 'esencias', vainilla: 'esencias', canela: 'esencias',
+  fondant: 'decoracion', colorante: 'decoracion',
+};
+
+
+function medidaPaquete(unidad: UnidadBase, cantidad: number): CodigoMedida {
+  if (unidad === 'g') return cantidad >= 1000 ? 'kg' : 'g';
+  if (unidad === 'ml') return cantidad >= 1000 ? 'l' : 'ml';
+  return cantidad % 12 === 0 ? 'doc' : 'u';
+}
+
 export const INSUMOS_PRUEBA: readonly Insumo[] = FILAS_INSUMOS.map(([id, nombre, unidad, cantidad, precio, merma]) => ({
   id,
   nombre,
   unidad,
-  presentacion: { cantidad, precio },
+  categoria: CATEGORIA_PRUEBA[id] ?? 'otros',
+  presentacion: { cantidad, precio, medida: medidaPaquete(unidad, cantidad) },
   merma,
 }));
+
+
+const MEDIDA_INGREDIENTE: Readonly<Record<string, CodigoMedida>> = {
+  polvo: 'cdta', bicarbonato: 'cdta', sal: 'cdta', vainilla: 'cdta', canela: 'cdta', colorante: 'cdta', gelatina: 'cda',
+};
 
 type Ing = [insumoId: string, cantidad: number];
 type FilaReceta = [id: string, nombre: string, porciones: number, minElab: number, minHorno: number, ingredientes: Ing[]];
@@ -108,7 +146,9 @@ export const RECETAS_PRUEBA: readonly Receta[] = FILAS_RECETAS.map(([id, nombre,
   porciones,
   minutosElaboracion,
   minutosHorneado,
-  ingredientes: ingredientes.map(([insumoId, cantidad]) => ({ insumoId, cantidad })),
+  ingredientes: ingredientes.map(([insumoId, cantidad]) =>
+    MEDIDA_INGREDIENTE[insumoId] ? { insumoId, cantidad, medida: MEDIDA_INGREDIENTE[insumoId] } : { insumoId, cantidad },
+  ),
 }));
 
 export const CONFIGURACION_PRUEBA: ConfiguracionCostos = {

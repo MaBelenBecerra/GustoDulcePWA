@@ -11,3 +11,7 @@ export * from './entrada';
 export * from './uso';
 export * from './metricas';
 export * from './whatsapp';
+export * from './nombres';
+export * from './medidas';
+export * from './categorias';
+export * from './produccion';

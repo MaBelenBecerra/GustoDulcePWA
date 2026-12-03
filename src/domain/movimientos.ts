@@ -24,7 +24,7 @@ export type Movimiento =
       readonly recetaId: Id;
     })
   | (Comun & { readonly tipo: 'BAJA_VENCIMIENTO'; readonly loteId: Id; readonly cantidad: number; readonly valor: number })
-  
+  /** Corrige una compra mal registrada (cantidad, precio o fecha de vencimiento). */
   | (Comun & {
       readonly tipo: 'CORRECCION_COMPRA';
       readonly loteId: Id;
@@ -32,7 +32,7 @@ export type Movimiento =
       readonly costoUnitario: number;
       readonly fechaVencimiento: FechaISO;
     })
-  
+  /** Borra una compra que todavía no se usó. El historial se conserva (no se elimina el movimiento). */
   | (Comun & { readonly tipo: 'ANULACION_COMPRA'; readonly loteId: Id });
 
 export type TipoMovimiento = Movimiento['tipo'];
@@ -152,7 +152,7 @@ export function proyectarInventario(movimientos: readonly Movimiento[]): Proyecc
   const base = new Map<Id, Lote>();
   for (const m of ordenados) if (m.tipo === 'COMPRA') base.set(m.lote.id, m.lote);
 
-  
+  // Correcciones en orden (la última gana) y anulaciones.
   const anulados = new Set<Id>();
   for (const m of ordenados) {
     if (m.tipo === 'CORRECCION_COMPRA') {
@@ -199,14 +199,14 @@ export function proyectarInventario(movimientos: readonly Movimiento[]): Proyecc
   return { lotes, sobregiros, huerfanos, valorMerma: sumaPrecisa(mermas) };
 }
 
-
+/** Cuánto de un lote ya salió (producciones y bajas). */
 export function cantidadUsada(movimientos: readonly Movimiento[], loteId: Id): number {
   return sumaPrecisa(
     movimientos.flatMap((m) => ((m.tipo === 'CONSUMO' || m.tipo === 'BAJA_VENCIMIENTO') && m.loteId === loteId ? [m.cantidad] : [])),
   );
 }
 
-
+/** Compras vigentes (no anuladas) de un insumo, de la más antigua a la más reciente. */
 export function comprasVigentes(movimientos: readonly Movimiento[], insumoId: Id): Lote[] {
   const lotes = new Map(proyectarInventario(movimientos).lotes.map((l) => [l.id, l]));
   return ordenarMovimientos(movimientos).flatMap((m) =>

@@ -23,7 +23,7 @@ describe('cotizar (sin margen de ganancia)', () => {
   it('cobra materia prima + costos indirectos + mano de obra, redondeado a Bs 0,50', () => {
     const q = cotizar(receta, insumos, config, 10);
     expect(q.materiaPrima).toBe(9);
-    
+    // MO solo por los 40 min activos: 3300 / (60 × 110) × 40 = 20; CIF por los 60 min de cocina = 1,80
     expect(q.manoDeObra).toBe(20);
     expect(q.costosIndirectos).toBe(1.8);
     expect(q.precioUnitarioComercial).toBe(3.5);

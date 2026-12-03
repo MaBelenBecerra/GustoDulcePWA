@@ -10,7 +10,7 @@
 
 
 const VERSION = 'gustodulce-v3';
-
+/** Si la red no responde en este tiempo, se abre la copia guardada (la app no se queda esperando). */
 const ESPERA_RED_MS = 2500;
 const PRECARGA = ['/', '/manifest.webmanifest', '/iconos/icono-192.png', '/iconos/icono-512.png'];
 

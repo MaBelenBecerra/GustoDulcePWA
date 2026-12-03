@@ -83,7 +83,7 @@ const CATEGORIA_PRUEBA: Readonly<Record<string, CategoriaInsumo>> = {
   fondant: 'decoracion', colorante: 'decoracion',
 };
 
-
+/** Medida "natural" del paquete: 1 kg, 1 l, 30 unidades… */
 function medidaPaquete(unidad: UnidadBase, cantidad: number): CodigoMedida {
   if (unidad === 'g') return cantidad >= 1000 ? 'kg' : 'g';
   if (unidad === 'ml') return cantidad >= 1000 ? 'l' : 'ml';
@@ -99,7 +99,7 @@ export const INSUMOS_PRUEBA: readonly Insumo[] = FILAS_INSUMOS.map(([id, nombre,
   merma,
 }));
 
-
+/** Ingredientes que en repostería se miden con cucharas o cucharillas. */
 const MEDIDA_INGREDIENTE: Readonly<Record<string, CodigoMedida>> = {
   polvo: 'cdta', bicarbonato: 'cdta', sal: 'cdta', vainilla: 'cdta', canela: 'cdta', colorante: 'cdta', gelatina: 'cda',
 };

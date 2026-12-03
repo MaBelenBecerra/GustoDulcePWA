@@ -24,7 +24,11 @@ export function useSesion(): ValorSesion {
   return useContext(ContextoSesion);
 }
 
-
+/**
+ * Última sesión conocida. Firebase tarda en cargar su SDK y en confirmar la sesión
+ * (varios segundos con red lenta); mientras tanto mostramos la cocina de la última
+ * usuaria con sus datos locales. Si Firebase dice que no hay sesión, se pide ingresar.
+ */
 const CLAVE_SESION = 'gustodulce:ultima-sesion';
 
 function leerSesionGuardada(): UsuariaSesion | null {
@@ -43,7 +47,7 @@ function guardarSesion(u: UsuariaSesion | null): void {
     if (u) localStorage.setItem(CLAVE_SESION, JSON.stringify(u));
     else localStorage.removeItem(CLAVE_SESION);
   } catch {
-    
+    // Almacenamiento bloqueado (modo privado): simplemente no se acelera el inicio.
   }
 }
 
@@ -83,7 +87,7 @@ export function PuertaSesion({ children }: { children: ReactNode }) {
           ),
         );
       })
-      
+      // Si ya mostramos la sesión guardada, un fallo de red no debe sacarla de su cocina.
       .catch(() => vigente && setEstado((previo) => (previo.tipo === 'activa' ? previo : { tipo: 'error-carga' })));
     return () => {
       vigente = false;

@@ -12,11 +12,11 @@ export type UnidadBase = 'g' | 'ml' | 'u';
 
 export interface Presentacion {
 
-  
+  /** Contenido del paquete en la unidad base (g, ml o u). */
   readonly cantidad: number;
 
   readonly precio: number;
-  
+  /** Medida con la que la repostera escribió el contenido (kg, lb, docenas…). */
   readonly medida?: CodigoMedida;
 }
 
@@ -47,9 +47,9 @@ export interface Lote {
 
 export interface IngredienteReceta {
   readonly insumoId: Id;
-  
+  /** Cantidad neta en la unidad base del insumo. */
   readonly cantidad: number;
-  
+  /** Medida con la que se muestra en la receta (cucharas, tazas, docenas…). */
   readonly medida?: CodigoMedida;
 }
 
